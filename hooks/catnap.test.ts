@@ -269,11 +269,11 @@ test('past the line the note lands once, then again two points later', async ($,
 test('compact_now queues, the turn end compacts, then a continue prompt is sent', ENGINE_SUMMARY, async ($, on) => {
   const { w, clock, flag } = world(on, { pct: 64 })
   await start($)
-  const q = await $.tool.call({ tool: TOOL, handoff: 'C:/p/.claude/handoffs/x.md', keep: 'the mod build' } as never)
+  const q = await $.tool.call({ tool: TOOL, handoff: '/p/.claude/handoffs/x.md', keep: 'the mod build' } as never)
   expect(String(q.result)).toMatch(/Compaction queued\. End your reply now/)
   expect(q.context ?? []).toEqual([]) // its own answer, with no note added past the line
   // a second call while queued is answered by the mod again, still with no note
-  expect((await $.tool.call({ tool: TOOL, handoff: 'C:/p/.claude/handoffs/x.md', keep: 'the mod build' } as never)).context ?? []).toEqual([])
+  expect((await $.tool.call({ tool: TOOL, handoff: '/p/.claude/handoffs/x.md', keep: 'the mod build' } as never)).context ?? []).toEqual([])
   await clock.advance(1600)
   expect(flag()?.pending).toBe(true)
   // a tool call after queueing is told to stop
@@ -430,11 +430,11 @@ test('wrapper children (CLAUDE_DELEGATE_LEG) are never touched, even with a surf
 })
 
 test('CLAUDE_STATE_DIR moves the state folder, as it does for the settings hooks', async ($, on) => {
-  const { w, clock } = world(on, { pct: 64 }, { USERPROFILE: 'C:\\Users\\tester', CLAUDE_STATE_DIR: 'D:\\st' })
+  const { w, clock } = world(on, { pct: 64 }, { USERPROFILE: 'C:\\Users\\tester', CLAUDE_STATE_DIR: '/st' })
   await start($)
   await $.tool.call({ tool: TOOL, handoff: 'h.md', keep: 'k' } as never)
   await clock.advance(1600)
-  expect([...w.files.keys()].map(slash)).toContain('D:/st/catnap/sess-1.json')
+  expect([...w.files.keys()].map(slash)).toContain('/st/catnap/sess-1.json')
 })
 
 const MSGS = [
@@ -457,7 +457,7 @@ test("the desktop app's refusal is recognised; a busy refusal is not", () => {
 
 // The test kit hands the plugin its own error text for a refused call, so these reach /compact by the count.
 const queueAndEnd = async ($: Engine) => {
-  await $.tool.call({ tool: TOOL, handoff: 'C:/p/.claude/handoffs/x.md', keep: 'the mod build' } as never)
+  await $.tool.call({ tool: TOOL, handoff: '/p/.claude/handoffs/x.md', keep: 'the mod build' } as never)
   await turnEnd($, 't1')
 }
 
@@ -1090,15 +1090,15 @@ test('a note comes back word for word in the continue prompt, and a copy is save
 
 test("a handoff file comes back word for word (a save step's file), and nothing is written beside it", ENGINE_SUMMARY, async ($, on) => {
   const { w, clock } = world(on, { pct: 64 })
-  w.files.set('C:/p/.claude/handoffs/x.md', 'RESUME - the mod build\nNext: step 3 of the plan\n')
+  w.files.set('/p/.claude/handoffs/x.md', 'RESUME - the mod build\nNext: step 3 of the plan\n')
   await start($)
-  await $.tool.call({ tool: TOOL, handoff: 'C:/p/.claude/handoffs/x.md', keep: 'the mod build' } as never)
+  await $.tool.call({ tool: TOOL, handoff: '/p/.claude/handoffs/x.md', keep: 'the mod build' } as never)
   expect([...w.files.keys()].some(k => /handoff\.md$/.test(k))).toBe(false)
   await landed($, clock)
   const p = w.prompts[0] ?? ''
-  expect(p).toContain('Here is the handoff you wrote just before it (saved in C:/p/.claude/handoffs/x.md):')
+  expect(p).toContain('Here is the handoff you wrote just before it (saved in /p/.claude/handoffs/x.md):')
   expect(p).toContain('<handoff>\nRESUME - the mod build\nNext: step 3 of the plan\n</handoff>')
-  expect(w.compacts[0] ?? '').toMatch(/The full state is saved in C:\/p\/\.claude\/handoffs\/x\.md/)
+  expect(w.compacts[0] ?? '').toMatch(/The full state is saved in \/p\/\.claude\/handoffs\/x\.md/)
 })
 
 test('a handoff file that cannot be read: the prompt names it and asks Claude to read it, as before', async ($, on) => {
@@ -1113,12 +1113,12 @@ test('a handoff file that cannot be read: the prompt names it and asks Claude to
 
 test('a long handoff is cut at PASTE_MAX, and the prompt says where the rest is', async ($, on) => {
   const { w, clock } = world(on, { pct: 64 })
-  w.files.set('C:/p/long.md', `${'a'.repeat(PASTE_MAX)}TAIL-NOT-PASTED`)
+  w.files.set('/p/long.md', `${'a'.repeat(PASTE_MAX)}TAIL-NOT-PASTED`)
   await start($)
-  await $.tool.call({ tool: TOOL, handoff: 'C:/p/long.md', keep: 'k' } as never)
+  await $.tool.call({ tool: TOOL, handoff: '/p/long.md', keep: 'k' } as never)
   await landed($, clock)
   const p = w.prompts[0] ?? ''
-  expect(p).toContain(`[cut here at ${PASTE_MAX} characters: read the rest in C:/p/long.md before you go on]`)
+  expect(p).toContain(`[cut here at ${PASTE_MAX} characters: read the rest in /p/long.md before you go on]`)
   expect(p).not.toContain('TAIL-NOT-PASTED')
   expect(p.length).toBeLessThan(PASTE_MAX + 1000)
 })
@@ -1540,16 +1540,16 @@ test('handoff summary: a compaction catnap did not run (a typed /compact, auto-c
 
 test("handoff summary: a save step's handoff file stands in the summary's place, word for word, and nothing is written beside it", { options: { save_step: '/save-before-compact' } }, async ($, on) => {
   const { w, clock, release } = world(on, { pct: 64, commandMode: 'hold' })
-  w.files.set('C:/p/.claude/handoffs/x.md', 'RESUME - the mod build\nNext: step 3 of the plan\n')
+  w.files.set('/p/.claude/handoffs/x.md', 'RESUME - the mod build\nNext: step 3 of the plan\n')
   await start($)
-  await $.tool.call({ tool: TOOL, handoff: 'C:/p/.claude/handoffs/x.md', keep: 'the mod build' } as never)
+  await $.tool.call({ tool: TOOL, handoff: '/p/.claude/handoffs/x.md', keep: 'the mod build' } as never)
   await turnEnd($, 't1')
   await clock.advance(1600)
   expect(w.commands.length).toBe(1)
   expect([...w.files.keys()].some(k => /handoff\.md$/.test(k))).toBe(false)
   const text = (await engineCompacts($)).messages?.[0]?.text ?? ''
   expect(text).toContain(
-    'here is the handoff you wrote just before it (saved in C:/p/.claude/handoffs/x.md):\n\n<handoff>\nRESUME - the mod build\nNext: step 3 of the plan\n</handoff>',
+    'here is the handoff you wrote just before it (saved in /p/.claude/handoffs/x.md):\n\n<handoff>\nRESUME - the mod build\nNext: step 3 of the plan\n</handoff>',
   )
   expect(w.triggers).toEqual(['manual']) // the stand-in only
   expect(w.compacts).toEqual([])
@@ -1562,14 +1562,14 @@ test("handoff summary: a save step's handoff file stands in the summary's place,
 test('handoff summary: a handoff file that cannot be read leaves the compaction to the engine', async ($, on) => {
   const { w, clock } = world(on, { pct: 64, commandMode: 'hold' })
   await start($)
-  await $.tool.call({ tool: TOOL, handoff: 'C:/p/.claude/handoffs/gone.md', keep: 'k' } as never)
+  await $.tool.call({ tool: TOOL, handoff: '/p/.claude/handoffs/gone.md', keep: 'k' } as never)
   await turnEnd($, 't1')
   await clock.advance(1600)
   expect((await engineCompacts($)).messages?.[0]?.text).toBe('summary')
   expect(w.triggers).toEqual(['manual'])
   await clock.advance(1600)
   expect(w.prompts.length).toBe(1)
-  expect(w.prompts[0] ?? '').toMatch(/Your handoff: C:\/p\/\.claude\/handoffs\/gone\.md\. Read it first/)
+  expect(w.prompts[0] ?? '').toMatch(/Your handoff: \/p\/\.claude\/handoffs\/gone\.md\. Read it first/)
 })
 
 // 0.3.12: a nap runs the person's PreCompact hooks (a transcript backup, say). Core runs them beneath next(), so while
@@ -1664,13 +1664,13 @@ test('handoff summary: the handoff written into the handoff field (not a path) g
 
 test('handoff summary: a readable file in the handoff field is read as a file, whatever its name', async ($, on) => {
   const { w, clock } = world(on, { pct: 64, commandMode: 'hold' })
-  w.files.set('C:/p/HANDOFF', 'Next: T08.\n')
+  w.files.set('/p/HANDOFF', 'Next: T08.\n')
   await start($)
-  await $.tool.call({ tool: TOOL, handoff: 'C:/p/HANDOFF', keep: 'k' } as never)
+  await $.tool.call({ tool: TOOL, handoff: '/p/HANDOFF', keep: 'k' } as never)
   await turnEnd($, 't1')
   await clock.advance(1600)
   const text = (await engineCompacts($)).messages?.[0]?.text ?? ''
-  expect(text).toContain('(saved in C:/p/HANDOFF):\n\n<handoff>\nNext: T08.\n</handoff>')
+  expect(text).toContain('(saved in /p/HANDOFF):\n\n<handoff>\nNext: T08.\n</handoff>')
 })
 
 test('a path in the handoff field stays a path: a readable file of any name, and an unreadable one that looks like a path', () => {
@@ -1680,7 +1680,7 @@ test('a path in the handoff field stays a path: a readable file of any name, and
   expect(proseHandoff('All done, nothing next')).toBe(true) // short, no file extension
   expect(proseHandoff('done; next is the handoff in register.ts and the tests in catnap.test.ts')).toBe(true) // many words
   expect(proseHandoff('x'.repeat(401) + '.md')).toBe(true)
-  expect(proseHandoff('C:/p/.claude/handoffs/x.md')).toBe(false)
+  expect(proseHandoff('/p/.claude/handoffs/x.md')).toBe(false)
   expect(proseHandoff('C:\\Users\\John Smith\\My Notes\\handoff.md')).toBe(false)
   expect(proseHandoff('.claude/handoffs/catnap-precompact.md')).toBe(false)
   expect(proseHandoff('RESUME.md')).toBe(false)
