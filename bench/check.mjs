@@ -3,7 +3,7 @@
 // Read-only, zero dependencies, no network. Prints numbers only, never transcript text.
 //
 //   node bench/check.mjs [--days 30] [--json] [--soft 50] [--auto 70] [--replace-manual]
-//   npx github:LippInc/catnap [same options]   (no install; package.json maps the bin here)
+//   npx github:bianbianzhu/catnap [same options]   (no install; package.json maps the bin here)
 //
 // Method: see bench/METHOD.md.
 
@@ -219,7 +219,7 @@ export function card(t, o) {
   return [
     ` /\\_/\\  zZ   ${head}`,
     `( -.- )      ${est}`,
-    ` > ^ <       catnap check, your last ${o.days} days · github.com/LippInc/catnap`,
+    ` > ^ <       catnap check, your last ${o.days} days · github.com/bianbianzhu/catnap`,
   ].join('\n');
 }
 

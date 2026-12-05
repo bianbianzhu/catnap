@@ -1,10 +1,10 @@
 {
-  "name": "lippinc",
+  "name": "bianbianzhu",
   "owner": {
-    "name": "Martin Lipp",
-    "url": "https://github.com/LippInc"
+    "name": "bianbianzhu",
+    "url": "https://github.com/bianbianzhu"
   },
-  "description": "Claude Code mods by Martin Lipp.",
+  "description": "catnap, the fork of LippInc/catnap that bianbianzhu maintains.",
   "plugins": [
     {
       "name": "catnap",

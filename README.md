@@ -2,6 +2,8 @@
 
 # catnap
 
+> This is the fork that [bianbianzhu](https://github.com/bianbianzhu) maintains. It starts from catnap 0.3.12 (commit `faadb66`) by Martin Lipp ([LippInc](https://github.com/LippInc)). Version 0.3.13 changes the marketplace name and the links only: `hooks/register.ts` is the same file as in 0.3.12. The test records below are the original author's.
+
 **Claude naps at a clean break. Not mid-task.**
 
 https://github.com/user-attachments/assets/68464fdd-e1fc-4e91-88a5-a71286eb9c08
@@ -18,22 +20,22 @@ Claude Code compacts your conversation when the context window fills up, usually
 ## Install
 
 ```bash
-claude plugin marketplace add LippInc/catnap
-claude plugin install catnap@lippinc
+claude plugin marketplace add bianbianzhu/catnap
+claude plugin install catnap@bianbianzhu
 ```
 
-You need Claude Code v2.1.287 or later, or v2.1.286 in the desktop app. The install may say that 9 options are not set yet: that's fine, catnap uses its defaults (see [Settings](#settings)). Inside a terminal session instead: `/plugin install catnap --marketplace LippInc/catnap`. New sessions load it on their own, including the desktop app's Code tab; a session that is already open needs `/reload-plugins` first. Only install catnap from LippInc/catnap: everything it hooks and calls is listed under [What it can reach](#what-it-can-reach).
+You need Claude Code v2.1.287 or later, or v2.1.286 in the desktop app. The install may say that 9 options are not set yet: that's fine, catnap uses its defaults (see [Settings](#settings)). Inside a terminal session instead: `/plugin install catnap --marketplace bianbianzhu/catnap`. New sessions load it on their own, including the desktop app's Code tab; a session that is already open needs `/reload-plugins` first. Only install catnap from bianbianzhu/catnap: everything it hooks and calls is listed under [What it can reach](#what-it-can-reach).
 
 **Try it now:** type `/catnap:compact`. Claude finishes the piece it is on, writes itself a handoff, compacts, and carries on by itself. That is the whole loop, on demand.
 
 **After that it runs on its own.** You see nothing until the context reaches 50% or 300K tokens, whichever comes first: 100K on a 200K window, 300K on a 1M window, which can take hours. Then Claude finishes its piece, writes a handoff and compacts. The handoff takes the place of Claude Code's summary, so the nap takes well under a second, and a message starting with `[catnap]` tells Claude to carry on. You don't type anything.
 
-**Your own numbers:** `/catnap:check` reads your local Claude Code logs (numbers only; nothing leaves your machine) and starts with a card like this one, from the author's last 30 days. To see yours before installing anything, run `npx github:LippInc/catnap` in any terminal (Node 18 or later):
+**Your own numbers:** `/catnap:check` reads your local Claude Code logs (numbers only; nothing leaves your machine) and starts with a card like this one, from the author's last 30 days. To see yours before installing anything, run `npx github:bianbianzhu/catnap` in any terminal (Node 18 or later):
 
 ```text
  /\_/\  zZ   78 of 82 auto-compactions cut Claude off mid-task.
 ( -.- )      A clean break at 50% would re-read about 17% less context (estimate).
- > ^ <       catnap check, your last 30 days · github.com/LippInc/catnap
+ > ^ <       catnap check, your last 30 days · github.com/bianbianzhu/catnap
 ```
 
 If catnap saves you one "let me re-read where I was", a star helps other people find it.
@@ -82,14 +84,14 @@ All the lines are settings (below).
 You can change these in `/config`, or from the shell:
 
 ```bash
-echo '{"save_step": "/save-before-compact", "strict_percent": "65", "auto_percent": "75"}' | claude plugin configure catnap@lippinc --values-stdin
+echo '{"save_step": "/save-before-compact", "strict_percent": "65", "auto_percent": "75"}' | claude plugin configure catnap@bianbianzhu --values-stdin
 ```
 
 A change there applies to sessions that start after it, or to an open one after `/reload-plugins`. To move a line in a session that is already running, use `config.json` (see [Files it writes](#files-it-writes)). It is re-read on every check.
 
 - **Turn it off for one process:** set `CATNAP_OFF=1` (the old name `COMPACT_WHEN_READY_OFF=1` still works). Auto-compact is then left as Claude Code has it.
 - **Turn it off everywhere:** disable the plugin in `/plugin`.
-- **Uninstall:** `claude plugin uninstall catnap@lippinc`. If you installed it under its old name, `claude plugin uninstall compact-when-ready@lippinc`. Its state folder (see [Files it writes](#files-it-writes)) is left behind; delete it if you want it gone.
+- **Uninstall:** `claude plugin uninstall catnap@bianbianzhu`. If you installed it under its old name, `claude plugin uninstall compact-when-ready@lippinc`. Its state folder (see [Files it writes](#files-it-writes)) is left behind; delete it if you want it gone.
 - **How the auto line works:** the mod sets `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` in Claude Code's own process, the same variable you could set yourself. While the mod is on, its setting wins over one in your settings files. That one still applies when the mod is off, so it's a good fallback to keep. Turning the mod off in `config.json`, or setting the line to `0`, puts back whatever the variable held before. Programs Claude starts from the session (Bash commands, a nested `claude`) inherit the value.
 - **Limits of the auto line:** Claude Code can only move auto-compact earlier than its own default, never later, so values near 100 do nothing. Like the notes, it is only set in a person's session (a terminal, or a desktop app chat): `claude -p` runs keep Claude Code's own setting.
 
@@ -117,7 +119,7 @@ A port needs four things from the agent's hooks: read the context percentage, ad
 
 **Nothing you said is lost at a nap:** in a recall benchmark Claude worked through coding tickets one message at a time while twenty instructions and facts were said in the chat, inside chatty notes, and nowhere else. Asked right after a compaction to list them from memory, without opening files, Claude named all 20 in every run: 15 with catnap, 5 with auto-compact set to cut at the same point. The code it wrote next kept every rule either way. In place of the summary catnap put a median 4.0K tokens, against 10.0K for Claude Code's summary. The benchmark found one thing catnap did worse, fixed in 0.3.10: when a nap rode along with Claude's last action, the reply you were owed on that step went missing on 5 of 22 nap steps (0 of 14 with auto-compact); with 0.3.10, 11 of 11 came through. Method and tables: [bench/RECALL.md](bench/RECALL.md).
 
-**Check your own history in seconds:** `/catnap:check` inside Claude Code (or `npx github:LippInc/catnap` with nothing installed, or `node bench/check.mjs` from a clone) reads your local Claude Code logs and prints numbers only (nothing leaves your machine) and tells you how often auto-compact cut in mid-task and what a clean-break compaction would have saved. Your number will differ: it covers all your sessions, short ones included, so it is usually lower than the long-session replay above (17.5% on the author's last 30 days). The author's last 30 days: 78 of 82 auto-compactions landed while Claude was in the middle of a tool loop. That is not bad luck: on the author's machine about 92% of Claude's calls end in a tool call, and auto-compact doesn't wait for a clean break.
+**Check your own history in seconds:** `/catnap:check` inside Claude Code (or `npx github:bianbianzhu/catnap` with nothing installed, or `node bench/check.mjs` from a clone) reads your local Claude Code logs and prints numbers only (nothing leaves your machine) and tells you how often auto-compact cut in mid-task and what a clean-break compaction would have saved. Your number will differ: it covers all your sessions, short ones included, so it is usually lower than the long-session replay above (17.5% on the author's last 30 days). The author's last 30 days: 78 of 82 auto-compactions landed while Claude was in the middle of a tool loop. That is not bad luck: on the author's machine about 92% of Claude's calls end in a tool call, and auto-compact doesn't wait for a clean break.
 
 ## FAQ
 
@@ -125,7 +127,7 @@ A port needs four things from the agent's hooks: read the context percentage, ad
 - **Why not fast-jev-compaction?** It changes what goes into the summary; catnap changes when the compaction happens. Using both together is untested.
 - **Does it cost tokens?** Each note costs a few hundred tokens. Claude passes its handoff in the same response as its last action, so a nap usually takes no model call of its own (10 of 11 naps in a 200K benchmark). Since 0.3.9 there is no summary call either: the handoff stands in place of Claude Code's summary. catnap answers the request after `compact_now` itself, so there is no extra call to end the reply. In return each compaction comes earlier and at a clean break. Measured to the end of a task, catnap's total was within noise of auto-compact cutting at the same point; see [Numbers](#numbers), and `/catnap:check` for your own history.
 - **Can it compact at a bad moment?** Claude picks the moment, between your lines. If you catch it compacting at a moment you think is wrong, an issue with the session's `.log.json` is the most useful thing you can send.
-- **What if Claude Code does this itself one day?** Then uninstall catnap: `claude plugin uninstall catnap@lippinc`. Until then it works today.
+- **What if Claude Code does this itself one day?** Then uninstall catnap: `claude plugin uninstall catnap@bianbianzhu`. Until then it works today.
 
 ## How it compacts
 
@@ -185,7 +187,7 @@ catnap is a mod: code that runs with your permissions. These are the calls `clau
     - `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` and `CATNAP_AUTO_ORIG`, for the auto line
     - `CLAUDE_DELEGATE_LEG` and `CLAUDE_HARNESS_PROBE`, markers my own wrapper scripts set; elsewhere they do nothing
   - It reads no keys, tokens or other credentials. The only conversation text its hooks read is what Claude passes to `compact_now`, the handoff file it names there, your prompts, the skills' text, and, at its own compaction, the conversation's messages, only for skill names.
-  - The `/check` command runs only when you type it. It asks Claude to run `bench/check.mjs`, which reads your local Claude Code transcript files and uses only numbers from them (token counts, timestamps, stop reasons, compaction markers), never message text. It prints a summary, writes nothing and sends nothing. Its `allowed-tools` line lets that one command (`node` on that one script) run without a permission prompt; it allows nothing else. `npx github:LippInc/catnap` runs the same script outside Claude Code: npm downloads it from this repository (`package.json` maps the command to `bench/check.mjs`, and the only code in the package is that script), and it does the same reading and nothing more.
+  - The `/check` command runs only when you type it. It asks Claude to run `bench/check.mjs`, which reads your local Claude Code transcript files and uses only numbers from them (token counts, timestamps, stop reasons, compaction markers), never message text. It prints a summary, writes nothing and sends nothing. Its `allowed-tools` line lets that one command (`node` on that one script) run without a permission prompt; it allows nothing else. `npx github:bianbianzhu/catnap` runs the same script outside Claude Code: npm downloads it from this repository (`package.json` maps the command to `bench/check.mjs`, and the only code in the package is that script), and it does the same reading and nothing more.
 - **Other calls:** `$.clock.every` and `$.clock.now` run its timer. `$.ui.toast` shows a short notice when something fails, or when a compaction left the context near the lines.
 
 ## Tested
@@ -205,7 +207,7 @@ catnap is a mod: code that runs with your permissions. These are the calls `clau
 - catnap 0.3.8, headless with a 200K window (Claude Code 2.1.303, Opus 5.5), 2026-10-19: 6 of 6 runs on the two 40-ticket tasks, 11 naps. 10 rode along with the response that ran the last test; the other came when the note arrived after that test had already run. Every handoff written that way began with checking that test, and after the nap Claude re-ran it in the same call as starting the next ticket. Every nap passed the same three checks, and every run finished with all tests passing.
 - catnap 0.3.9, the handoff in place of the summary, headless with a 200K window (Claude Code 2.1.303, Opus 5.5), 2026-10-19: 6 of 6 runs on the two 40-ticket tasks, 10 naps. Each compaction took 16 to 27 milliseconds and made no model call, where Claude Code's summary had taken a median 19.7 seconds in the 0.3.8 runs. Every run finished with all tests passing, and after every nap Claude first checked its last action, then went on to the next ticket. With Haiku 5.5 over stream-json (the desktop app's protocol), a skill used before the nap came back word for word in place of the summary and catnap's own `/catnap:compact` did not; asked about a file after the nap, Claude answered right.
 - catnap 0.3.9 in an interactive terminal session on Windows 11 (Claude Code 2.1.303, Haiku 5.5, a fresh profile with no settings, so the default applied), 2026-10-19: catnap ran `/compact` and answered it with the handoff in 22 milliseconds (40K tokens before, 218 after), and Claude did the step its handoff named. In an earlier run whose first prompt said "do exactly these steps and nothing else", Claude found that line among your messages after the nap and stopped there instead, as that prompt asked.
-- catnap 0.3.9 on Claude Code 2.1.304, 2026-10-20 (Windows 11, an interactive terminal session, Sonnet 5.5): installed from GitHub into an empty profile with the two commands under [Install](#install), no settings. Typed as the first thing in a new session, `/catnap:compact` napped in 29 milliseconds, and Claude said nothing was in progress and stopped. After a small task, `/catnap:compact` napped in 17 milliseconds and Claude did the next step its handoff named, with nobody typing. The 105 tests pass on 2.1.304 too. `npx github:LippInc/catnap` ran on Linux (Node 22) and printed the same card as on Windows from the same logs.
+- catnap 0.3.9 on Claude Code 2.1.304, 2026-10-20 (Windows 11, an interactive terminal session, Sonnet 5.5): installed from GitHub into an empty profile with the two commands under [Install](#install), no settings. Typed as the first thing in a new session, `/catnap:compact` napped in 29 milliseconds, and Claude said nothing was in progress and stopped. After a small task, `/catnap:compact` napped in 17 milliseconds and Claude did the next step its handoff named, with nobody typing. The 105 tests pass on 2.1.304 too. `npx github:bianbianzhu/catnap` ran on Linux (Node 22) and printed the same card as on Windows from the same logs.
 - catnap 0.3.10, headless with a 200K window (Claude Code 2.1.303, Opus 5.5), 2026-10-20: 6 runs of the recall benchmark ([bench/RECALL.md](bench/RECALL.md)), one ticket per message with twenty instructions and facts said in the chat. Right after the nap every run named all 20, the code written after it kept every rule, and the reply on the nap step came through at 11 of 11 naps. The 105 tests pass.
 - catnap 0.3.11, headless over stream-json (the desktop app's protocol) with a 1M window (Claude Code 2.1.303, Haiku 5.5, a fresh profile), 2026-10-21: with no settings, catnap set auto-compact to 50% (500K) at the start, before any tool call. With the token lines set to 60K, 90K and 450K in `config.json`, auto-compact went to 45%, the soft note came at 7%, the strict notes at 9% and 12%, and the ask when the turn ended at 14%; Claude napped, its handoff stood in place of the summary, and it carried on.
 - catnap 0.3.12, headless over stream-json (Claude Code 2.1.303 and 2.1.304, Haiku 5.5, a fresh profile with PreCompact, PostCompact and SessionStart hooks in its settings), 2026-10-22: at each nap the PreCompact hook ran once, with the session's transcript, the handoff stood in place of the summary (171 to 220 milliseconds) and Claude carried on; on 0.3.11 the same nap skipped the PreCompact hook on both versions. With a PreCompact hook that blocks, nothing was compacted and the skip carried the hook's message. In 2 of those runs Haiku put its handoff in `compact_now`'s file field instead of `note`; 0.3.12 takes such text as the handoff.
@@ -241,14 +243,14 @@ catnap is a mod: code that runs with your permissions. These are the calls `clau
 
 ## Privacy
 
-catnap collects nothing and sends nothing anywhere. It makes no network requests, no model calls of its own and starts no processes, and it has no account, telemetry or analytics. What it keeps stays on your machine, in its own state folder (see [Files it writes](#files-it-writes)). The two prompts it submits go into your own session and hold only the text listed under [What it can reach](#what-it-can-reach), and what it puts in place of Claude Code's summary is text that was already in your conversation. The `/check` command (and `npx github:LippInc/catnap`, the same script) reads your local Claude Code transcripts on your machine for numbers only, and sends nothing.
+catnap collects nothing and sends nothing anywhere. It makes no network requests, no model calls of its own and starts no processes, and it has no account, telemetry or analytics. What it keeps stays on your machine, in its own state folder (see [Files it writes](#files-it-writes)). The two prompts it submits go into your own session and hold only the text listed under [What it can reach](#what-it-can-reach), and what it puts in place of Claude Code's summary is text that was already in your conversation. The `/check` command (and `npx github:bianbianzhu/catnap`, the same script) reads your local Claude Code transcripts on your machine for numbers only, and sends nothing.
 
 ## License
 
 MIT, Martin Lipp ([LippInc](https://github.com/LippInc)). Not affiliated with Anthropic. If it saved you a re-read, a star helps other people find it. If it misbehaves on your setup, an issue saying what happened is the most useful thing you can send. The session's `.log.json` helps.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LippInc/catnap/main/docs/stamp-dark.svg">
-  <img alt="" src="https://raw.githubusercontent.com/LippInc/catnap/main/docs/stamp-light.svg" width="64">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bianbianzhu/catnap/main/docs/stamp-dark.svg">
+  <img alt="" src="https://raw.githubusercontent.com/bianbianzhu/catnap/main/docs/stamp-light.svg" width="64">
 </picture> made by <a href="https://wayflare.eu">Wayflare</a>
 

@@ -93,7 +93,7 @@ test('the card: measured count on line 1, the estimate labelled on line 2, the l
   const mid = text('c1-mid-task');
   assert.match(mid[0], /1 of 1 auto-compaction cut Claude off mid-task\.$/);
   assert.match(mid[1], /would re-read about \d+% less context \(estimate\)\.$/);
-  assert.match(mid[2], /github\.com\/LippInc\/catnap$/);
+  assert.match(mid[2], /github\.com\/bianbianzhu\/catnap$/);
   const none = text('a-short');
   assert.match(none[0], /No auto-compactions in the last 36500 days\.$/);
   assert.match(none[1], /would not have re-read less here\.$/);
